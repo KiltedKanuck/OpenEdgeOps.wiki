@@ -15,7 +15,7 @@ This is the runner where your CI pipeline will run on.
 1. Go to the Ubuntu VM terminal and perform the below steps
     ```
     cd /opt
-    mkdir actions-runner/
+    sudo mkdir actions-runner/
     sudo chown ubuntu actions-runner/
     ```
 1. Now, follow the steps from GitHub `Add new self-hosted runner` page
