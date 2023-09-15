@@ -263,3 +263,11 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ./gradlew build
     ```
     Notice, that the OEAR file is generated, `build\distributions\ablapps\Sports.oear`
+
+This completes the build steps in the local VM setup. After the local changes, we tested compile, unit test, and package locally. Now let's push the changes to remote GitHub repo and work on creating a CI pipeline.
+```
+git add <gradle-files-added>
+git add <source-files-changes>
+git commit -m "OEDF scripts for building Sports app"
+git push origin feature/enable-ci-cd
+``` 
