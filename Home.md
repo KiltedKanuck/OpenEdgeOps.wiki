@@ -185,4 +185,81 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     ./gradlew build
     ```
-    Notice, that the ABLUnit tests ran and a summary will be printed in the terminal. You can also open the report file (`Sports\build\test-results\test\results.xml`) in a browser.
+    Notice, that the ABLUnit tests ran and a summary will be printed in the terminal. You can also open the report file (`Sports\build\test-results\test\results.xml`) in a browser for a pretty view.
+
+### Task for packaging Web app
+1. Add the below code at the end of the `build.gradle`
+    ```
+    task packageWebApp(type: OEWar){
+        webAppName = "Sports"
+        archiveVersion = "" // to ignore version in the archive name, otherwise has to be handled during deployment
+        verbose = true
+        projectLocation = project.projectDir
+        println "projectLocation: ${projectLocation.get()}"
+        destinationDirectory = project.file "${project.distsDirectory.get()}/webapps"
+
+        // exclude Sources from 'openedge' directory
+        // (the ANT task used internally does it by default but added here anyway)
+        exclude "PASOEContent/WEB-INF/openedge/*.(cls|p|i)"
+
+        webInf {
+            from("${buildDir}/rcode/PASOEContent/WEB-INF/openedge")
+            into("openedge")
+        }
+
+        manifest {
+            attributes "Implementation-Title": "My Sports ABL Web Application"
+            attributes "Implementation-Version": "1.0.0"
+            // from ("PASOEContent/META-INF/MANIFEST.MF")
+        }
+    }
+    packageWebApp.dependsOn "compileAbl-root-PASOEContent-WEB-INF-openedge"
+    assemble.dependsOn "packageWebApp"
+    ```
+1. Run the build task again
+    ```
+    ./gradlew build
+    ```
+    Notice, that the WAR file is generated, `build\distributions\webapps\Sports.war`
+
+### Task for packaging ABL app
+1. Copy the below code at the end of the `build.gradle` file
+    ```
+
+    task packageABLApp(type: Oear) {
+        ablAppName = "Sports"
+        archiveVersion = ""
+        destinationDirectory = project.file "${project.distsDirectory.get()}/ablapps"  //will create 'Sports.oear' file at this location
+        tlr {
+            from 'tlr'
+            include '**/*.properties'
+            include '**/*.xml'
+        }
+        webapps {
+            from "${project.distsDirectory.get()}/webapps"
+            include '**/*.war'
+            include '**/*.zip'
+        }
+        openedge {
+            from "${buildDir}/rcode/AppServer"
+            include '**/*.r'
+        }
+        conf {
+            from 'conf'
+            exclude '**/*.MF'   //exclude direct copy of manifest file and append using manifest section
+        }
+        manifest {
+            attributes "Implementation-Title": "My Sports ABL Application"
+            attributes "Implementation-Version": "1.0.0"
+            // from ("conf/MANIFEST.MF")
+        }
+    }
+    packageABLApp.dependsOn "compileAbl-root-AppServer"
+    packageABLApp.dependsOn "packageWebApp"
+    assemble.dependsOn "packageABLApp"
+    ```
+1. Run the build task again
+    ```
+    ./gradlew build
+    ```
+    Notice, that the OEAR file is generated, `build\distributions\ablapps\Sports.oear`
