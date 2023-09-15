@@ -59,7 +59,10 @@ Now you can start creating `Job` for your CI pipeline.
 Notice that this Job will get triggered. You can check the logs for the progress and what all is happening as part of this Job
 
 ## Create Build Docker Image for Sports App Job
-1. Add the below code in the `deployment.yml` file
+1. In the GitHub UI, add Nexus repo credentials as variables that are used in order to hide password to be visible
+    - add secret, Name = `DOCKER_PWD`
+    - add var, Name = `NEXUS_URL` and Value = `https://ec2-54-80-142-101.compute-1.amazonaws.com:8443/repository/PugChallengeMaven`
+1. From local VSCode, add the below code in the `deployment.yml` file
     ```
       build:
         name: Build Docker Image for Sports App
@@ -91,3 +94,4 @@ Notice that this Job will get triggered. You can check the logs for the progress
               docker login ec2-54-80-142-101.compute-1.amazonaws.com:9443 -u admin -p ${{ secrets.DOCKER_PWD }}
               docker push ec2-54-80-142-101.compute-1.amazonaws.com:9443/sports:latest
     ```
+1. Commit changes and push to remote
