@@ -61,13 +61,31 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 
 > :question: **Should you automate these steps for any changes? Why? How?**
 
-### Compile task for Sports app
+### Enable Gradle for the Sports project
 1. Open VSCode and open the folder `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
 1. Open a Terminal in VSCode
     - You can prefer Git Bash for a better interactive experience
 1. Let's create a feature branch before we modify the project further,
-    `git checkout -b feature/enable-ci-cd`
+    ```
+    git checkout -b feature/enable-ci-cd
+    ```
+    > :information_source:
+    In general, the `main` branch is restricted from direct commits. You will be able to make changes locally but will not be able to push directly to the remote GitHub repo. Therefore, as a best practice, one should always work on a feature branch and merge it to the `main` repo using a `Pull Request`.
 
-> :information_source:
-In general, the `main` branch is restricted from direct commits. You will be able to make changes locally but will not be able to push directly to the remote GitHub repo. Therefore, as a best practice, one should always work on a feature branch and merge it to the `main` repo using a `Pull Request`.
+1. Initialize a Gradle for the Sports project
+    - Open `proenv`, navigate to the project root location and initialize Gradle
+      ```
+      cd C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports
+      progradle init
+      ```
+    - Press enter to keep the defaults for all of the options
+    - Notice `build.gradle` file along with other Gradle files would have been generated. `build.gradle` file is the main build script where tasks are defined to do certain work such as compile, test, package, and so on.
 
+### Compile ABL files in the app
+1. Open `build.gradle` file and add the below code to apply OEDF plugin
+    ```
+    plugins { 
+        id "progress.openedge.abl" version "2.2.1" 
+    }
+    ```
+     
