@@ -91,7 +91,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     > :information_source:
     > OEDF provides the below 2 plugins,
-    >    - `progress.openedge.abl-base` -> This is the bade ABL plugin that provides various capabilities in the form of Task Types to write tasks. This doesn't add any Default tasks
+    >    - `progress.openedge.abl-base` -> This is the base ABL plugin that provides various capabilities in the form of Task Types to write tasks. This doesn't add any Default tasks
     >    - `progress.openedge.abl` -> This is the main ABL plugin that extends from the base ABL plugin. In addition to all the capabilities of the former, this plugin understands a PDSOE project creates Default tasks for compilation (as of now). The rest of the tasks for example to unit test, to package PAS for OpenEdge artifacts we will have to write tasks. Here, we have used this main ABL plugin, and this should work seamlessly if you have a PDSOE project with PROPATHs set correctly.
 
     > :information_source:
