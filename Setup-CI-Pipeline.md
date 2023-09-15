@@ -95,3 +95,58 @@ Notice that this Job will get triggered. You can check the logs for the progress
               docker push ec2-54-80-142-101.compute-1.amazonaws.com:9443/sports:latest
     ```
 1. Commit changes and push to remote
+
+## Build Web UI app
+1. Code
+    ```
+      buildwebui:
+        name: Build Docker Image for Web UI App
+        permissions: write-all
+        runs-on: self-hosted
+        defaults:
+          run:
+            working-directory: ${{ github.workspace }}/webui
+        steps:
+          - name: Docker build
+            run: sh build.sh
+          - name: Test Docker Image state - Goss
+            run: sh test.sh
+          - name: Setup Python - needed by publish step
+            uses: actions/setup-python@v4
+            with:
+              python-version: 3.8
+          - name: Publish Goss Test Results
+            uses: EnricoMi/publish-unit-test-result-action/composite@v2
+            with:
+              files: ${{ github.workspace }}/webui/tests/*.xml
+              check_name: Goss Test Results for Web UI App
+          - name: Push Docker Image to Develop Docker Registry
+            run: |
+              docker tag webui:latest ec2-54-80-142-101.compute-1.amazonaws.com:9443/webui:latest
+              docker login ec2-54-80-142-101.compute-1.amazonaws.com:9443 -u admin -p ${{ secrets.DOCKER_PWD }}
+              docker push ec2-54-80-142-101.compute-1.amazonaws.com:9443/webui:latest
+    ```
+## Deploy and test Job
+1. Code
+    ```
+      deploy:
+        name: Test Sample App Deploy
+        needs: [build, buildwebui]
+        permissions: write-all
+        runs-on: self-hosted
+        defaults:
+          run:
+            working-directory: ${{ github.workspace }}/deploy
+        steps:
+          - run: mkdir -p ./license  
+          - name: Download the OpenEdge License file
+            run: wget -cO - ${{vars.NEXUS_URL}}/OpenEdge/linux/12.8.0/linux-12.8.0-license.cfg > ./license/progress.cfg --no-check-certificate
+          - name: Undeploy previous version of Sample App
+            run: sudo sh undeploy.sh
+          - name: Deploy new version of Sample App
+            run: sudo sh deploy.sh
+          - name: Test the app
+            run: echo "TODO"
+          - name: Undeploy the app and clean up resources
+            run: echo "TODO"
+    ```
