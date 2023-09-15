@@ -1,7 +1,6 @@
-# Build Sports App using Gradle (OEDF)
 This section will describe compiling ABL files, unit tests using ABLUnit, and package PAS for OpenEdge artifacts using Gradle and OpenEdge DevOps Framework (OEDF).
 
-## Requirements for this activity
+# Requirements for this activity
 1. OpenEdge installed with `Progress Dev AS for OE` license
 2. JDK (should already be present as a requirement for the OpenEdge installation)
 1. Git client
@@ -10,14 +9,14 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 > :information_source:
 **These are already installed on the Windows VM provided.**
 
-## Steps
-### Log in to the Windows VM
+# Steps
+## Log in to the Windows VM
 1. Get the Windows VM details from hosts,
    - VM Hostname 
    - Authentication password
 2. Use the `Remote Desktop Connection` app to log in into the above VM as `Administrator` user
 
-### Create your own GitHub project
+## Create your own GitHub project
 1. Open [this GitHub repo](https://github.com/rahulk3010/pug2023OpenEdgeOps) in a browser and create a fork from it
     - For consistency use the default repo name
     - You can browse through the folders and files for a high-level understanding of the repo
@@ -27,7 +26,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     git clone <https-clone-url-to-your-github-repo> 
     ```
-### Import Sports app in PDSOE
+## Import Sports app in PDSOE
 1. Open a `Progress Developer Studio for OpenEdge (PDSOE)` workspace
 1. Import the project `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
     - Don't worry, if you see multiple compilation errors. The OpenEdge database connection is configured with the project yet
@@ -52,7 +51,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 1. Clean and build the project (Project -> clean)
     - Check that the compilation errors will be fixed
 
-### Develop and make changes to the Sports app
+## Develop and make changes to the Sports app
 1. Open `Customer.cls` and navigate to the `count` method
 1. Check references (Find References) for the variable `jsonParser` and rename it to `jParser` at all the places inside the `count` method
 1. Run check syntax to confirm there are no compilation errors
@@ -61,7 +60,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 
 > :question: **Should you automate these steps for any changes? Why? How?**
 
-### Enable Gradle for the Sports project
+## Enable Gradle for the Sports project
 1. Open VSCode and open the folder `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
 1. Open a Terminal in VSCode
     - You can prefer Git Bash for a better interactive experience
@@ -81,7 +80,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     - Press enter to keep the defaults for all of the options
     - Notice `build.gradle` file along with other Gradle files would have been generated. `build.gradle` file is the main build script where tasks are defined to do certain work such as compile, test, package, and so on.
 
-### Compile ABL files in the app
+## Compile ABL files in the app
 1. Open `build.gradle` file and add the below code to apply OEDF plugin,
     ```
     plugins { 
@@ -166,7 +165,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     Notice, the compilation succeeded and rcode will be generated at the `${buildDir}/rcode` location
 
-### Task for ABL Unit test
+## Task for ABL Unit test
 1. Add the below code at the end of the `build.gradle` file,
     ```
     task testABLApp(type: ABLUnit){
@@ -187,7 +186,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     Notice, that the ABLUnit tests ran and a summary will be printed in the terminal. You can also open the report file (`Sports\build\test-results\test\results.xml`) in a browser for a pretty view.
 
-### Task for packaging Web app
+## Task for packaging Web app
 1. Add the below code at the end of the `build.gradle`
     ```
     task packageWebApp(type: OEWar){
@@ -222,7 +221,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     Notice, that the WAR file is generated, `build\distributions\webapps\Sports.war`
 
-### Task for packaging ABL app
+## Task for packaging ABL app
 1. Copy the below code at the end of the `build.gradle` file
     ```
 
