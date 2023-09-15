@@ -82,10 +82,107 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     - Notice `build.gradle` file along with other Gradle files would have been generated. `build.gradle` file is the main build script where tasks are defined to do certain work such as compile, test, package, and so on.
 
 ### Compile ABL files in the app
-1. Open `build.gradle` file and add the below code to apply OEDF plugin
+1. Open `build.gradle` file and add the below code to apply OEDF plugin,
     ```
     plugins { 
         id "progress.openedge.abl" version "2.2.1" 
     }
     ```
-     
+    > :information_source:
+    > OEDF provides the below 2 plugins,
+    >    - `progress.openedge.abl-base` -> This is the bade ABL plugin that provides various capabilities in the form of Task Types to write tasks. This doesn't add any Default tasks
+    >    - `progress.openedge.abl` -> This is the main ABL plugin that extends from the base ABL plugin. In addition to all the capabilities of the former, this plugin understands a PDSOE project creates Default tasks for compilation (as of now). The rest of the tasks for example to unit test, to package PAS for OpenEdge artifacts we will have to write tasks. Here, we have used this main ABL plugin, and this should work seamlessly if you have a PDSOE project with PROPATHs set correctly.
+
+    > :information_source:
+      Since OEDF's latest version (`2.2.1`) doesn't support `Gradle 8.x` yet, update the Gradle version inside `gradle\wrapper\gradle-wrapper.properties` from `8.2.1` to `7.3.3`. This is needed because we are using an unreleased version of OpenEdge, and OEDF is not in sync. This will not be needed once OpenEdge is released.
+
+1. To see the list of default tasks present run the below command
+    ```
+    ./gradlew tasks
+    ```
+    Notice tasks, especially under the sections `ABL Compile tasks` and `ABL Database Connection tasks`
+1. Configure the rcode output directory for the ABL Compile tasks
+    ```
+    tasks.named("compileAbl-root-AppServer"){
+        rcodeDir = "${buildDir}/rcode/AppServer"
+    }
+
+    tasks.named("compileAbl-root-PASOEContent-WEB-INF-openedge"){
+        rcodeDir = "${buildDir}/rcode/PASOEContent/WEB-INF/openedge"
+    }
+
+    tasks.named("compileAbl-root-tests-AppServer"){
+        rcodeDir = "${buildDir}/rcode/tests/AppServer"
+    }
+    ```
+    > :information_source:
+    Actually, this is a bug in OEDF, that should be addressed in the next OEDF release. Ideally, the main ABL plugin should pick the rcode dir from the `output` attribute of the PROPATH
+
+1. Now, let's try to run the build task
+    ```
+    ./gradlew build
+    ```
+    There will be compilation errors due to Database connection details not being provided.
+1. Let's create a Sports 2020 database on the fly and configure it for the tasks. Copy the below just after the `Plugins {}` section
+    ```
+    // Gather required variables
+    def stageEnv = System.getProperty("STAGE_ENVIRONMENT")
+    stageEnv = stageEnv != null ? stageEnv : System.getenv("STAGE_ENVIRONMENT")
+    def STAGE_ENVIRONMENT = stageEnv != null ? stageEnv : "dev"
+
+    println "DLC: ${abl.dlcHome}"
+    println "Stage Environment: ${STAGE_ENVIRONMENT}"
+
+    group = 'com.progress.openedge'
+    version = "1.0.0"
+    description = 'Sports App'
+
+    abl {
+        if (STAGE_ENVIRONMENT == "dev") {
+            dbConnection {
+                dbName="${buildDir}/db/sports2020/sports"
+                connectionParameters = "-1"
+            }
+        } else {
+            dbConnection {
+                parameterFile='conf/startup.pf'
+            }
+        }
+    }
+
+    // ABL App tasks
+    task createSports2020(type: CreateDB){
+        dbName = 'sports'
+        sourceDb = "${dlcHome}/sports2020"
+        outputDir = "${buildDir}/db/sports2020"
+    }
+    if (STAGE_ENVIRONMENT == "dev") {
+        compileAbl.dependsOn "createSports2020"
+    }
+    ```
+1. Let's try to run the build task again
+    ```
+    ./gradlew build
+    ```
+    Notice, the compilation succeeded and rcode will be generated at the `${buildDir}/rcode` location
+
+### Task for ABL Unit test
+1. Add the below code at the end of the `build.gradle` file,
+    ```
+    task testABLApp(type: ABLUnit){
+        source("tests/AppServer")
+        include("**/*Suite.cls")
+        propath("tests/AppServer", "AppServer")
+        outputDir = "${buildDir}/test-results/test"
+        arguments = [haltOnFailure: "true"]
+    }
+    if (STAGE_ENVIRONMENT == "dev") {
+        testABLApp.dependsOn "createSports2020"
+    }
+    check.dependsOn "testABLApp", "compileAbl"
+    ```
+1. Run the build task again
+    ```
+    ./gradlew build
+    ```
+    Notice, that the ABLUnit tests ran and a summary will be printed in the terminal. You can also open the report file (`Sports\build\test-results\test\results.xml`) in a browser.
