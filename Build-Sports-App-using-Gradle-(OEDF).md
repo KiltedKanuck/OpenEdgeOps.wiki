@@ -60,6 +60,8 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 
 > :question: **Should you automate these steps for any changes? Why? How?**
 
+## Section on the CI pipeline and approach
+
 ## Enable Gradle for the Sports project
 1. Open VSCode and open the folder `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
 1. Open a Terminal in VSCode
