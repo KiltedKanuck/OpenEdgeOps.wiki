@@ -150,3 +150,46 @@ Notice that this Job will get triggered. You can check the logs for the progress
           - name: Undeploy the app and clean up resources
             run: echo "TODO"
     ```
+## Docker image security scan Job
+1. Code
+    ```
+      securityscans:
+        name: Scan Docker Images for Security Vulnerabilities
+        needs: [build, buildwebui]
+        permissions: write-all
+        runs-on: self-hosted
+        steps:
+          - name: Run security scan for Sports App docker image
+            uses: aquasecurity/trivy-action@master
+            with:
+              image-ref: 'ec2-54-80-142-101.compute-1.amazonaws.com:9443/sports:latest'
+              format: 'sarif'
+              output: 'trivy-results-sports.sarif'
+          - name: Upload security scan report of Sports App docker image to GitHub Security tab
+            uses: github/codeql-action/upload-sarif@v2
+            with:
+              sarif_file: 'trivy-results-sports.sarif'
+              category: sports-app-scan
+          - name: Run security scan for Web UI App docker image
+            uses: aquasecurity/trivy-action@master
+            with:
+              image-ref: 'ec2-54-80-142-101.compute-1.amazonaws.com:9443/webui:latest'
+              format: 'sarif'
+              output: 'trivy-results-webui.sarif'
+          - name: Upload security scan report of Web UI App docker image to GitHub Security tab
+            uses: github/codeql-action/upload-sarif@v2
+            with:
+              sarif_file: 'trivy-results-webui.sarif'
+              category: webui-app-scan
+    ```
+## Stage artifacts Job
+1. Code
+    ```
+      stage:
+        name: Stage Artifacts and Docker Images for Release
+        needs: [deploy, securityscans]
+        runs-on: self-hosted
+        steps:
+          - name: Publish Docker Images to Release Docker Registry
+            run: echo "TODO"
+    ```
