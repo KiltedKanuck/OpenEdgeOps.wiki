@@ -29,7 +29,7 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 ## Import Sports app in PDSOE
 1. Open a `Progress Developer Studio for OpenEdge (PDSOE)` workspace
 1. Import the project `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
-    - Don't worry, if you see multiple compilation errors. The OpenEdge database connection is configured with the project yet
+    - Don't worry, if you see multiple compilation errors. The OpenEdge database connection is not configured with the project yet
 1. Let's create and start a Sports2020 database. Open `proenv` command line and type the below commands,
     ```
     mkdir db\sports
