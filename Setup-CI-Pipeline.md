@@ -1,0 +1,93 @@
+## Login to the Ubuntu VM
+1. Get the VM details from hosts,
+    - VM Hostname
+    - PEM file
+2. Open `Command Prompt` terminal and navigate to the directory where PEM file is located. Then run the below command
+    ```
+    ssh -i "PUGChallengeEU.pem" ubuntu@ec2-16-170-230-237.eu-north-1.compute.amazonaws.com
+    ```
+## Setup the GitHub runner
+This is the runner where your CI pipeline will run on.
+1. Go to the GitHub repo page in a browser
+1. Navigate to the `Settings` tab -> `Actions` -> `Runners`
+1. Click on the `New self-hosted runner`
+1. Select `Linux` on the `Runner image` section
+1. Go to the Ubuntu VM terminal and perform the below steps
+    ```
+    cd /opt
+    mkdir actions-runner/
+    sudo chown ubuntu actions-runner/
+    ```
+1. Now, follow the steps from GitHub `Add new self-hosted runner` page
+1. Confirm that the runner is added in GitHub (Settings -> Actions -> Runners)
+
+Now you can start creating `Job` for your CI pipeline.
+
+## Create OpenEdge Compile Job
+1. Open the GitHub checked-out folder in VSCode on the Windows VM
+1. Create a file, `.github\workflows\development.yml`
+1. Copy the below code and add to the above created file,
+    ```
+    name: Development
+    run-name: ${{ github.actor }} is compiling our Sample App 🚀
+    on: [push]
+    jobs:
+      compile:
+        name: OpenEdge Compile Job
+        permissions: write-all
+        runs-on: self-hosted
+        defaults:
+          run:
+            working-directory: ${{ github.workspace }}/Sports
+        steps:
+          - uses: actions/checkout@v3
+          - name: Running Gradle build
+            run: sh gradlew clean build
+          - name: Setup Python - needed by publish step
+            uses: actions/setup-python@v4
+            with:
+              python-version: 3.8
+          - name: Publish ABL Unit Test Results
+            uses: EnricoMi/publish-unit-test-result-action/composite@v2
+            if: always()
+            with:
+              files: ${{ github.workspace }}/Sports/build/test-results/test/*.xml
+              check_name: ABL Unit Test Results for Sports App
+    ```
+2. Commit and push to remote GitHub repo
+
+Notice that this Job will get triggered. You can check the logs for the progress and what all is happening as part of this Job
+
+## Create Build Docker Image for Sports App Job
+1. Add the below code in the `deployment.yml` file
+    ```
+      build:
+        name: Build Docker Image for Sports App
+        needs: compile
+        permissions: write-all
+        runs-on: self-hosted
+        defaults:
+          run:
+            working-directory: ${{ github.workspace }}/Sports/docker
+        steps:
+          - name: Copy ABLApp archive ('.oear')
+            run: cp -rf ./../build/distributions/ablapps/*.oear ./ablapps
+          - name: Docker build
+            run: sh build.sh
+          - name: Test Docker Image state - Goss
+            run: sh test.sh
+          - name: Setup Python - needed by publish step
+            uses: actions/setup-python@v4
+            with:
+              python-version: 3.8
+          - name: Publish Goss Test Results
+            uses: EnricoMi/publish-unit-test-result-action/composite@v2
+            with:
+              files: ${{ github.workspace }}/Sports/docker/tests/*.xml
+              check_name: Goss Test Results for Sports App
+          - name: Push Docker Image to Develop Docker Registry
+            run: |
+              docker tag sports:latest ec2-54-80-142-101.compute-1.amazonaws.com:9443/sports:latest
+              docker login ec2-54-80-142-101.compute-1.amazonaws.com:9443 -u admin -p ${{ secrets.DOCKER_PWD }}
+              docker push ec2-54-80-142-101.compute-1.amazonaws.com:9443/sports:latest
+    ```
