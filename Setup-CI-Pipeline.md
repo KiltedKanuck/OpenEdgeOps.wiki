@@ -4,7 +4,7 @@
     - PEM file
 2. Open `Command Prompt` terminal and navigate to the directory where PEM file is located. Then run the below command
     ```
-    ssh -i "PUGChallengeEU.pem" ubuntu@ec2-16-170-230-237.eu-north-1.compute.amazonaws.com
+    ssh -i "<pem-file>" ubuntu@<hostname>
     ```
 ## Setup the GitHub runner
 This is the runner where your CI pipeline will run on.
