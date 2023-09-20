@@ -1,22 +1,19 @@
-This section will describe compiling ABL files, unit tests using ABLUnit, and package PAS for OpenEdge artifacts using Gradle and OpenEdge DevOps Framework (OEDF).
+This section will describe how to compile ABL files, write ABLUnit tests, and package PAS for OpenEdge artifacts using Gradle and OpenEdge DevOps Framework (OEDF).
 
-# Requirements for this activity
-1. OpenEdge installed with `Progress Dev AS for OE` license
-2. JDK (should already be present as a requirement for the OpenEdge installation)
-1. Git client
+# Tools & Technologies used
+1. OpenEdge (installed with `Progress Dev AS for OE` license)
 1. VSCode editor
+1. OpenEdge DevOps Framework (OEDF)
+1. Gradle
+1. GitHub
 
-> :information_source:
-**These are already installed on the Windows VM provided.**
-
-# Steps
-## Log in to the Windows VM
-1. Get the Windows VM details from hosts,
+# Login to the Windows VM
+1. Get the Windows VM details,
    - VM Hostname 
    - Authentication password
-2. Use the `Remote Desktop Connection` app to log in into the above VM as `Administrator` user
+2. Use the `Remote Desktop Connection` app to log in to the above VM as `Administrator` user
 
-## Create your own GitHub project
+# Create your own GitHub project
 1. Open [this GitHub repo](https://github.com/rahulk3010/pug2023OpenEdgeOps) in a browser and create a fork from it
     - For consistency use the default repo name
     - You can browse through the folders and files for a high-level understanding of the repo
@@ -26,11 +23,11 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     ```
     git clone <https-clone-url-to-your-github-repo> 
     ```
-## Import Sports app in PDSOE
+# Import Sports app in PDSOE
 1. Open a `Progress Developer Studio for OpenEdge (PDSOE)` workspace
 1. Import the project `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
     - Don't worry, if you see multiple compilation errors. The OpenEdge database connection is not configured with the project yet
-1. Let's create and start a Sports2020 database. Open `proenv` command line and type the below commands,
+1. Let's create and start a Sports2020 database. Open `proenv` command line and type the below commands, [SKIP FOR THE WORKSHOP]
     ```
     mkdir db\sports
     cd db\sports
@@ -51,27 +48,27 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 1. Clean and build the project (Project -> clean)
     - Check that the compilation errors will be fixed
 
-## Develop and make changes to the Sports app
+# Develop and make changes to the Sports app
 1. Open `Customer.cls` and navigate to the `count` method
 1. Check references (Find References) for the variable `jsonParser` and rename it to `jParser` at all the places inside the `count` method
 1. Run check syntax to confirm there are no compilation errors
 1. Open `CustomerTest.cls` and run the ABLUnit tests
 1. Check the export `ABL Web Application` 
 
-> :question: **Should you automate these steps for any changes? Why? How?**
+> :question: **What are the checks we perform for a change? Should you automate these steps? Why?**
 
-## Section on the CI pipeline and approach
+# Automate the Compile, Test, and Package for OpenEdge projects
 
 ## Enable Gradle for the Sports project
-1. Open VSCode and open the folder `C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports`
+1. Open VSCode and open the folder `C:\Users\Administrator\work\pug2023OpenEdgeOps`
 1. Open a Terminal in VSCode
-    - You can prefer Git Bash for a better interactive experience
+    - Use a `Command Prompt` type of terminal
 1. Let's create a feature branch before we modify the project further,
     ```
     git checkout -b feature/enable-ci-cd
     ```
     > :information_source:
-    In general, the `main` branch is restricted from direct commits. You will be able to make changes locally but will not be able to push directly to the remote GitHub repo. Therefore, as a best practice, one should always work on a feature branch and merge it to the `main` repo using a `Pull Request`.
+    In general, the `main` branch is restricted from direct commits. You will be able to make changes locally but will not be able to push directly to the remote GitHub repo. Therefore, as a best practice, one should always work on a feature branch and merge it to the `main` repo using a `Pull Request` after reviews and tests are complete.
 
 1. Initialize a Gradle for the Sports project
     - Open `proenv`, navigate to the project root location and initialize Gradle
@@ -79,27 +76,23 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
       cd C:\Users\Administrator\work\pug2023OpenEdgeOps\Sports
       progradle init
       ```
-    - Press enter to keep the defaults for all of the options
+    - Press enter to keep the defaults for all of the options, except to ensure that the `Select build script DSL` is selected as Groovy.
     - Notice `build.gradle` file along with other Gradle files would have been generated. `build.gradle` file is the main build script where tasks are defined to do certain work such as compile, test, package, and so on.
 
 ## Compile ABL files in the app
-1. Open `build.gradle` file and add the below code to apply OEDF plugin,
+1. Open `build.gradle` file in VSCode and add the below code to apply OEDF plugin,
     ```
     plugins { 
         id "progress.openedge.abl" version "2.2.1" 
     }
     ```
     > :information_source:
-    > OEDF provides the below 2 plugins,
-    >    - `progress.openedge.abl-base` -> This is the base ABL plugin that provides various capabilities in the form of Task Types to write tasks. This doesn't add any Default tasks
-    >    - `progress.openedge.abl` -> This is the main ABL plugin that extends from the base ABL plugin. In addition to all the capabilities of the former, this plugin understands a PDSOE project creates Default tasks for compilation (as of now). The rest of the tasks for example to unit test, to package PAS for OpenEdge artifacts we will have to write tasks. Here, we have used this main ABL plugin, and this should work seamlessly if you have a PDSOE project with PROPATHs set correctly.
-
-    > :information_source:
-      Since OEDF's latest version (`2.2.1`) doesn't support `Gradle 8.x` yet, update the Gradle version inside `gradle\wrapper\gradle-wrapper.properties` from `8.2.1` to `7.3.3`. This is needed because we are using an unreleased version of OpenEdge, and OEDF is not in sync. This will not be needed once OpenEdge is released.
-
+      Since OEDF's latest version (`2.2.1`) doesn't support `Gradle 8.x` yet, update the Gradle version inside `gradle\wrapper\gradle-wrapper.properties` from `8.2.1` to `7.3.3`. This will not be needed in future when you actually OE 12.8.
+1. Set DLC as environment variable - `set DLC=C:/Apps/OE12.8LTS/DLC`
 1. To see the list of default tasks present run the below command
     ```
-    ./gradlew tasks
+    cd Sports
+    gradlew tasks
     ```
     Notice tasks, especially under the sections `ABL Compile tasks` and `ABL Database Connection tasks`
 1. Configure the rcode output directory for the ABL Compile tasks
@@ -117,14 +110,14 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
     }
     ```
     > :information_source:
-    Actually, this is a bug in OEDF, that should be addressed in the next OEDF release. Ideally, the main ABL plugin should pick the rcode dir from the `output` attribute of the PROPATH
+    There is an issue with OEDF's main ABL plugin where it is not honoring the `output` attribute of the PROPATH.
 
 1. Now, let's try to run the build task
     ```
-    ./gradlew build
+    gradlew build
     ```
     There will be compilation errors due to Database connection details not being provided.
-1. Let's create a Sports 2020 database on the fly and configure it for the tasks. Copy the below just after the `Plugins {}` section
+1. Let's create a Sports 2020 database on the fly and configure it for the tasks. Copy the below code and paste it at the start of the `build.gradle` file just after the `Plugins {}` section
     ```
     // Gather required variables
     def stageEnv = System.getProperty("STAGE_ENVIRONMENT")
@@ -226,7 +219,6 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 ## Task for packaging ABL app
 1. Copy the below code at the end of the `build.gradle` file
     ```
-
     task packageABLApp(type: Oear) {
         ablAppName = "Sports"
         archiveVersion = ""
@@ -267,8 +259,15 @@ This section will describe compiling ABL files, unit tests using ABLUnit, and pa
 
 This completes the build steps in the local VM setup. After the local changes, we tested compile, unit test, and package locally. Now let's push the changes to remote GitHub repo and work on creating a CI pipeline.
 ```
-git add <gradle-files-added>
-git add <source-files-changes>
+git add <files-added>
 git commit -m "OEDF scripts for building Sports app"
 git push origin feature/enable-ci-cd
 ``` 
+1. If you don't have Git client configured, you need to do that. 
+    - Add the user
+        ```
+        git config --global user.email "<email-id>"
+        ```
+    - Sign in while pushing to remote rep
+
+**Go to the Setup CI Pipeline Activity**
