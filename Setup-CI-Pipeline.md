@@ -82,26 +82,39 @@ Notice that this Job will get triggered. You can check the logs for the progress
 1. Commit changes and push to remote
 
 ## Build Web UI app
-1. Code
+1. Add the below code in the `deployment.yml` file
     ```
     // Code
     ```
 1. Update the `serviceURI` in `webui\src\grid.js` file to point to the public IP of your GitHub runner instance
+1. Commit and push to remote GitHub repo
 
 ## Deploy and test Job
-1. Code
+1. Add the below code in the `deployment.yml` file
     ```
     // Code
     ```
 1. Update `serviceURI` and `catalogURI` in `test-app-image\test\testCustomer.js` file to point to the public IP of your GitHub runner instance
+1. Commit and push to remote GitHub repo
 
 ## Docker image security scan Job
-1. Code
+1. Add the below code in the `deployment.yml` file
     ```
     // Code
     ```
+1. Commit and push to remote GitHub repo
+
 ## Stage artifacts Job
-1. Code
+1. Add the below code in the `deployment.yml` file
     ```
     // Code
     ```
+1. Commit and push to remote GitHub repo
+
+## Validate the running Sports App
+1. Hit the Service URL `https://<deploy-machine-ip>:8811/Sports/rest/SportsService/Customer`
+1. Hit the Web App URL `http://<deploy-machine-ip>:8080/
+
+## Make changes to the App
+1. Let the CI run
+1. Validate the changes
