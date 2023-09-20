@@ -1,5 +1,5 @@
 ## Login to the Ubuntu VM
-1. Get the VM details from hosts,
+1. Get the VM details,
     - VM Hostname
     - PEM file
 2. Open `Command Prompt` terminal and navigate to the directory where PEM file is located. Then run the below command
@@ -7,7 +7,7 @@
     ssh -i "<pem-file>" ubuntu@<hostname>
     ```
 ## Setup the GitHub runner
-This is the runner where your CI pipeline will run on.
+This is the runner where your CI pipeline will run. Let's configure and setup this runner.
 1. Go to the GitHub repo page in a browser
 1. Navigate to the `Settings` tab -> `Actions` -> `Runners`
 1. Click on the `New self-hosted runner`
@@ -17,11 +17,25 @@ This is the runner where your CI pipeline will run on.
     cd /opt
     sudo mkdir actions-runner/
     sudo chown ubuntu actions-runner/
+    cd actions-runner
     ```
 1. Now, follow the steps from GitHub `Add new self-hosted runner` page
 1. Confirm that the runner is added in GitHub (Settings -> Actions -> Runners)
-
+1. Start the runner as a service
+    - Check the `.env` file to have the variables
+        - DLC
+        - JAVA_HOME
+    - Use the below commands
+        ```
+	sudo ./svc.sh install // install the runner; only needed for the 1st time
+	sudo ./svc.sh start // then start it
+	sudo ./svc.sh status 
+	sudo ./svc.sh stop
+        ```
 Now you can start creating `Job` for your CI pipeline.
+
+## Configure GitHub runner to access Nexus Docker repo
+1. 
 
 ## Create OpenEdge Compile Job
 1. Open the GitHub checked-out folder in VSCode on the Windows VM
