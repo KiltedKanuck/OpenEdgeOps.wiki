@@ -263,11 +263,12 @@ git add <files-added>
 git commit -m "OEDF scripts for building Sports app"
 git push origin feature/enable-ci-cd
 ``` 
-1. If you don't have Git client configured, you need to do that. 
+If you don't have Git client configured, you need to do that. 
     - Add the user
         ```
         git config --global user.email "<email-id>"
         ```
     - Sign in while pushing to remote rep
+
 
 **Go to the Setup CI Pipeline Activity**
