@@ -68,7 +68,35 @@ Now you can start creating `Job` for your CI pipeline.
 1. Create a file, `.github\workflows\development.yml`
 1. Copy the below code and add it to the above-created file,
     ```
-    // Code
+    name: Development
+    run-name: ${{ github.actor }} is compiling our Sample App 🚀
+    on: [push]
+    jobs:
+      compile:
+        name: OpenEdge Compile Job
+        permissions: write-all
+        runs-on: self-hosted
+        defaults:
+          run:
+            working-directory: ${{ github.workspace }}/Sports
+        steps:
+          - uses: actions/checkout@v3
+          - name: Pull Dev PASOE Docker Image
+            run: |
+              docker login ${{ vars.DOCKER_REPO_URL }} -u ${{ secrets.DOCKER_USER }} -p ${{ secrets.DOCKER_PWD }}
+              docker pull ${{ vars.DOCKER_REPO_URL }}/openedge-dev-pasoe:${{ vars.OE_VERSION }}
+          - name: Running Gradle build in a Container
+            run: docker run --rm -v ./:/psc/wrk/Sports/ -e APP_LOCATION=/psc/wrk/Sports ${{ vars.DOCKER_REPO_URL }}/openedge-dev-pasoe:${{ vars.OE_VERSION }}
+          - name: Setup Python - needed by publish step
+            uses: actions/setup-python@v4
+            with:
+              python-version: 3.8
+          - name: Publish ABL Unit Test Results
+            uses: EnricoMi/publish-unit-test-result-action/composite@v2
+            if: always()
+            with:
+              files: ${{ github.workspace }}/Sports/build/test-results/test/*.xml
+              check_name: Test Results - ABL Unit tests for Sports App
     ```
 2. Commit and push to remote GitHub repo
 
@@ -77,14 +105,14 @@ Notice that this Job will get triggered. You can check the logs for the progress
 ## Create Build Docker Image for Sports App Job
 1. From local VSCode, add the below code in the `deployment.yml` file
     ```
-    // Code
+    // Refer `.github\workflows\development.yml` from the `develop` repo
     ```
 1. Commit changes and push to remote
 
 ## Build Web UI app
 1. Add the below code in the `deployment.yml` file
     ```
-    // Code
+    // Refer `.github\workflows\development.yml` from the `develop` repo
     ```
 1. Update the `serviceURI` in `webui\src\grid.js` file to point to the public IP of your GitHub runner instance
 1. Commit and push to remote GitHub repo
@@ -92,7 +120,7 @@ Notice that this Job will get triggered. You can check the logs for the progress
 ## Deploy and test Job
 1. Add the below code in the `deployment.yml` file
     ```
-    // Code
+    // Refer `.github\workflows\development.yml` from the `develop` repo
     ```
 1. Update `serviceURI` and `catalogURI` in `test-app-image\test\testCustomer.js` file to point to the public IP of your GitHub runner instance
 1. Commit and push to remote GitHub repo
@@ -100,14 +128,14 @@ Notice that this Job will get triggered. You can check the logs for the progress
 ## Docker image security scan Job
 1. Add the below code in the `deployment.yml` file
     ```
-    // Code
+    // Refer `.github\workflows\development.yml` from the `develop` repo
     ```
 1. Commit and push to remote GitHub repo
 
 ## Stage artifacts Job
 1. Add the below code in the `deployment.yml` file
     ```
-    // Code
+    // Refer `.github\workflows\development.yml` from the `develop` repo
     ```
 1. Commit and push to remote GitHub repo
 
