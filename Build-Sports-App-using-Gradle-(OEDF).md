@@ -14,7 +14,7 @@ This section will describe how to compile ABL files, write ABLUnit tests, and pa
 2. Use the `Remote Desktop Connection` app to log in to the above VM as `Administrator` user
 
 # Create your own GitHub project
-1. Open [this GitHub repo](https://github.com/rahulk3010/pug2023OpenEdgeOps) in a browser and create a fork from it
+1. Open [this GitHub repo](https://github.com/KiltedKanuck/OpenEdgeOps) in a browser and create a fork from it
     - For consistency use the default repo name
     - You can browse through the folders and files for a high-level understanding of the repo
 2. Now let's get those projects into your VM for development. In the Windows VM, create a folder named `work` at the `C:\Users\Administrator` location
