@@ -270,5 +270,5 @@ If you don't have Git client configured, you need to do that.
         ```
     - Sign in while pushing to remote rep
 
-
-> **Go to the Setup CI Pipeline Activity**
+***
+**Go to the Setup CI Pipeline Activity**
