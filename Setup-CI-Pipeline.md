@@ -1,13 +1,23 @@
-## Login to the Ubuntu VM
-1. Get the VM details,
+# Tools & Technologies used
+1. GitHub Actions
+1. Docker and Docker Compose
+1. OEDF and Gradle
+1. DGoss to test Docker image state
+1. Trivy for running Security scans of the Docker containers
+1. Mocha to test PASOE Services
+1. HTML, JavaScript, and JSDO for Web app
+
+# Login to the Ubuntu VM
+1. Get the Ubuntu VM details,
     - VM Hostname
     - PEM file
 2. Open `Command Prompt` terminal and navigate to the directory where PEM file is located. Then run the below command
     ```
     ssh -i "<pem-file>" ubuntu@<hostname>
     ```
-## Setup the GitHub runner
-This is the runner where your CI pipeline will run. Let's configure and setup this runner.
+
+# Setup the GitHub runner
+This is the runner where your CI pipeline will run. Let's configure and set up this runner.
 1. Go to the GitHub repo page in a browser
 1. Navigate to the `Settings` tab -> `Actions` -> `Runners`
 1. Click on the `New self-hosted runner`
@@ -23,8 +33,8 @@ This is the runner where your CI pipeline will run. Let's configure and setup th
 1. Confirm that the runner is added in GitHub (Settings -> Actions -> Runners)
 1. Start the runner as a service
     - Check the `.env` file to have the variables
-        - DLC
-        - JAVA_HOME
+        - JAVA_HOME=/opt/java/jdk-17.0.8.1+1
+        - DLC=/psc/dlc
     - Use the below commands
         ```
         sudo ./svc.sh install   // install the runner; only needed for the 1st time
@@ -55,7 +65,7 @@ Now you can start creating `Job` for your CI pipeline.
     ```
 1. Configure the below variables (click on the `Variables` tab)
     ```
-    - APP_GROUP=<company-name>/<your-name>
+    - APP_GROUP=<company-name>/<your-name>      //keep the values in small case
     - APP_NAME=sports
     - APP_VERSION=latest
     - DOCKER_REPO_URL=ec2-54-80-142-101.compute-1.amazonaws.com:9443
@@ -63,90 +73,55 @@ Now you can start creating `Job` for your CI pipeline.
     - OE_VERSION=12.8.0
     ```
 
-## Create OpenEdge Compile Job
+# Create the workflow for all the Jobs
 1. Open the GitHub checked-out folder in VSCode on the Windows VM
-1. Create a file, `.github\workflows\development.yml`
-1. Copy the below code and add it to the above-created file,
-    ```
-    name: Development
-    run-name: ${{ github.actor }} is compiling our Sample App 🚀
-    on: [push]
-    jobs:
-      compile:
-        name: OpenEdge Compile Job
-        permissions: write-all
-        runs-on: self-hosted
-        defaults:
-          run:
-            working-directory: ${{ github.workspace }}/Sports
-        steps:
-          - uses: actions/checkout@v3
-          - name: Pull Dev PASOE Docker Image
-            run: |
-              docker login ${{ vars.DOCKER_REPO_URL }} -u ${{ secrets.DOCKER_USER }} -p ${{ secrets.DOCKER_PWD }}
-              docker pull ${{ vars.DOCKER_REPO_URL }}/openedge-dev-pasoe:${{ vars.OE_VERSION }}
-          - name: Running Gradle build in a Container
-            run: docker run --rm -v ./:/psc/wrk/Sports/ -e APP_LOCATION=/psc/wrk/Sports ${{ vars.DOCKER_REPO_URL }}/openedge-dev-pasoe:${{ vars.OE_VERSION }}
-          - name: Setup Python - needed by publish step
-            uses: actions/setup-python@v4
-            with:
-              python-version: 3.8
-          - name: Publish ABL Unit Test Results
-            uses: EnricoMi/publish-unit-test-result-action/composite@v2
-            if: always()
-            with:
-              files: ${{ github.workspace }}/Sports/build/test-results/test/*.xml
-              check_name: Test Results - ABL Unit tests for Sports App
-    ```
-2. Commit and push to remote GitHub repo
+1. Create a file, `.github\workflows\development.yml` (at the root location of the repo)
+1. Copy the content to this generated file
+    - Navigate to `.github\workflows\development.yml` file in `develop` branch in the GitHub from browser
+    - Copy the content from this file and paste it into the YAML created in your repo
 
-Notice that this Job will get triggered. You can check the logs for the progress and what is happening as part of this Job.
+Now let's go through various sections in the YAML file.
 
-## NEW STEP
-- Copy and paste the entire content from here to your `.github/workflows/development.yml`  
-    - https://github.com/rahulk3010/pug2023OpenEdgeOps/blob/sports-app-base-reference/.github/workflows/development.yml
-   
-## Create Build Docker Image for Sports App Job
-1. From local VSCode, add the below code in the `deployment.yml` file
-    ```
-    // Refer `.github\workflows\development.yml` from the `develop` repo
-    ```
-1. Commit changes and push to remote
+## Create OpenEdge Compile Job
+1. Check for `compile` inside `jobs`
+1. Go through the steps inside this section
+
+Notice the docker run command that brings up the dev PAS container to do compilation.
+
+## Build Docker Image for Sports App
+1. Check for `build` inside `jobs`
+1. Go through the steps inside this section. Get an understanding of how the Docker image is created for the Sports app, which will get used during deployment
 
 ## Build Web UI app
-1. Add the below code in the `deployment.yml` file
+1. Check for `buildwebui` inside `jobs`
+1. Update the `serviceURI` in `webui\src\grid.js` file to point to the hostname of your GitHub runner instance 
+    - Should look something like - 
     ```
-    // Refer `.github\workflows\development.yml` from the `develop` repo
+        var serviceURI = "https://ec2-3-84-2-121.compute-1.amazonaws.com:8811/Sports";
     ```
-1. Update the `serviceURI` in `webui\src\grid.js` file to point to the public IP of your GitHub runner instance
-1. Commit and push to remote GitHub repo
+1. Go through the steps
 
 ## Deploy and test Job
-1. Add the below code in the `deployment.yml` file
-    ```
-    // Refer `.github\workflows\development.yml` from the `develop` repo
-    ```
-1. Update `serviceURI` and `catalogURI` in `test-app-image\test\testCustomer.js` file to point to the public IP of your GitHub runner instance
-1. Commit and push to remote GitHub repo
+1. Check for `deploy` inside `jobs`
+1. Update `serviceURI` and `catalogURI` in `test-app-image\test\testCustomer.js` file to point to the hostname of your GitHub runner instance
+1. Go through the steps
+    - Check the steps
+    - Understand how the deployment is done
+    - Understand how the tests are hooked in to run against the deployed app
 
 ## Docker image security scan Job
-1. Add the below code in the `deployment.yml` file
-    ```
-    // Refer `.github\workflows\development.yml` from the `develop` repo
-    ```
-1. Commit and push to remote GitHub repo
+1. Check for `securityscans` inside `jobs`
+1. Check the steps and explore reporting
 
 ## Stage artifacts Job
-1. Add the below code in the `deployment.yml` file
-    ```
-    // Refer `.github\workflows\development.yml` from the `develop` repo
-    ```
-1. Commit and push to remote GitHub repo
+1. Check for `stage` inside `jobs`
+1. Notice how a `tested` tag is appended to identify the artifact as tested
 
 ## Validate the running Sports App
-1. Hit the Service URL `https://<deploy-machine-ip>:8811/Sports/rest/SportsService/Customer`
-1. Hit the Web App URL `http://<deploy-machine-ip>:8080/
+1. Hit the Service URL `https://<ubuntu-hostname>:8811/Sports/rest/SportsService/Customer`
+1. Hit the Web App URL `http://<ubuntu-hostname>:8080/
 
-## Make changes to the App
+# Make new changes to the App
+1. make the change and commit to the GitHub repo
 1. Let the CI run
 1. Validate the changes
