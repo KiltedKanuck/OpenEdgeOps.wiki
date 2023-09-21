@@ -122,6 +122,9 @@ Notice the docker run command that brings up the dev PAS container to do compila
 1. Hit the Web App URL `http://<ubuntu-hostname>:8080/
 
 # Make new changes to the App
-1. make the change and commit to the GitHub repo
-1. Let the CI run
+1. Play around with the app
+1. Make new changes to
+    - Changes can be in the `webui`
+    - Changes can be in the business logic of the `Sports` app
+1. Commit to the GitHub repo and let the CI run
 1. Validate the changes
