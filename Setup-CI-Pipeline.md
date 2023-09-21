@@ -102,6 +102,10 @@ Now you can start creating `Job` for your CI pipeline.
 
 Notice that this Job will get triggered. You can check the logs for the progress and what is happening as part of this Job.
 
+## NEW STEP
+- Copy and paste the entire content from here to your `.github/workflows/development.yml`  
+    - https://github.com/rahulk3010/pug2023OpenEdgeOps/blob/sports-app-base-reference/.github/workflows/development.yml
+   
 ## Create Build Docker Image for Sports App Job
 1. From local VSCode, add the below code in the `deployment.yml` file
     ```
