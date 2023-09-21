@@ -119,7 +119,7 @@ Notice the docker run command that brings up the dev PAS container to do compila
 
 ## Validate the running Sports App
 1. Hit the Service URL `https://<ubuntu-hostname>:8811/Sports/rest/SportsService/Customer`
-1. Hit the Web App URL `http://<ubuntu-hostname>:8080/
+1. Hit the Web App URL `http://<ubuntu-hostname>:8080/`
 
 # Make new changes to the App
 1. Play around with the app
